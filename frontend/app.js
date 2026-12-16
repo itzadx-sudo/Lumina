@@ -48,7 +48,9 @@ function createParticles() {
 async function analyzeDataset() {
     showLoading();
     try {
-        const response = await fetch('/predict-dataset');
+        // Local Flask server runs the model live; the hosted demo reads saved predictions.
+        const isLocal = ['localhost', '127.0.0.1'].includes(location.hostname);
+        const response = await fetch(isLocal ? '/predict-dataset' : 'predictions.json');
         if (!response.ok) {
             const err = await response.json().catch(() => ({ error: `HTTP ${response.status}` }));
             throw new Error(err.error || `HTTP error ${response.status}`);
